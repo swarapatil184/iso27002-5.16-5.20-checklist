@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISO/IEC 27002 · Access &amp; Supplier Controls (5.16–5.20)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B1120;
+    --panel:#111A2E;
+    --panel-2:#0E1626;
+    --line:#22304B;
+    --text:#DDE6F3;
+    --muted:#8593AD;
+    --cyan:#35D0C6;
+    --amber:#E8A33D;
+    --green:#48D68A;
+    --red:#E8617A;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:'IBM Plex Sans',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:64px 64px;
+    opacity:.10;
+    pointer-events:none;
+    z-index:0;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;}
+
+  /* ===== Top strip ===== */
+  .topstrip{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,17,32,.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .topstrip-inner{
+    max-width:1280px; margin:0 auto; padding:14px 24px;
+    display:flex; align-items:center; gap:24px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:10px; margin-right:auto;}
+  .brand-mark{
+    width:34px;height:34px;border:1px solid var(--cyan);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono';font-weight:700;font-size:12px;color:var(--cyan);
+    letter-spacing:.5px;
+  }
+  .brand-text{line-height:1.15;}
+  .brand-text .t1{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;}
+  .brand-text .t2{font-size:15px;font-weight:600;color:var(--text);}
+
+  .search-wrap{position:relative;flex:1;min-width:220px;max-width:360px;}
+  .search-wrap input{
+    width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--text);
+    padding:9px 12px 9px 30px; border-radius:var(--radius); font-family:'IBM Plex Mono'; font-size:13px;
+    outline:none;
+  }
+  .search-wrap input:focus{border-color:var(--cyan);}
+  .search-wrap svg{position:absolute; left:9px; top:50%; transform:translateY(-50%); opacity:.5;}
+
+  .filterbar{display:flex; gap:6px; flex-wrap:wrap;}
+  .filter-chip{
+    font-family:'IBM Plex Mono'; font-size:11px; letter-spacing:.04em;
+    padding:7px 11px; border:1px solid var(--line); border-radius:var(--radius);
+    background:transparent; color:var(--muted); cursor:pointer; text-transform:uppercase;
+    transition:all .15s ease;
+  }
+  .filter-chip:hover{color:var(--text); border-color:#3a4a6b;}
+  .filter-chip.active{color:var(--ink); background:var(--cyan); border-color:var(--cyan);}
+
+  .overall{display:flex; align-items:center; gap:10px;}
+  .overall-ring{position:relative; width:38px;height:38px;}
+  .overall-ring svg{transform:rotate(-90deg);}
+  .overall-num{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono'; font-size:10px; font-weight:600;}
+  .overall-label{font-family:'IBM Plex Mono'; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; line-height:1.3;}
+  .overall-label b{color:var(--text); font-size:12px; display:block;}
+
+  .reset-btn{
+    font-family:'IBM Plex Mono'; font-size:11px; color:var(--muted); background:none; border:1px solid var(--line);
+    padding:8px 10px; border-radius:var(--radius); cursor:pointer; letter-spacing:.04em; text-transform:uppercase;
+  }
+  .reset-btn:hover{color:var(--red); border-color:var(--red);}
+
+  /* ===== Layout ===== */
+  .shell{max-width:1280px; margin:0 auto; padding:0 24px; display:flex; gap:32px; position:relative; z-index:1;}
+  .rail{
+    width:230px; flex-shrink:0; position:sticky; top:78px; align-self:flex-start;
+    padding:28px 0; max-height:calc(100vh - 78px); overflow:auto;
+  }
+  .rail-title{font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:.16em; color:var(--muted); text-transform:uppercase; margin:0 0 14px 4px;}
+  .rail-item{
+    display:flex; align-items:center; gap:10px; padding:10px 10px; border-radius:var(--radius);
+    cursor:pointer; margin-bottom:4px; border:1px solid transparent; text-decoration:none;
+  }
+  .rail-item:hover{background:var(--panel);}
+  .rail-item.active{background:var(--panel); border-color:var(--line);}
+  .rail-num{font-family:'IBM Plex Mono'; font-size:13px; color:var(--cyan); font-weight:600; width:38px;}
+  .rail-name{font-size:12.5px; color:var(--text); line-height:1.3;}
+  .rail-name small{display:block; color:var(--muted); font-size:10.5px; margin-top:1px;}
+  .rail-dot{margin-left:auto; width:7px; height:7px; border-radius:50%; background:var(--line); flex-shrink:0;}
+  .rail-dot.done{background:var(--green);}
+  .rail-dot.partial{background:var(--amber);}
+
+  main{flex:1; min-width:0; padding:32px 0 100px;}
+
+  .hero{margin-bottom:36px;}
+  .hero-eyebrow{font-family:'IBM Plex Mono'; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--cyan); margin-bottom:12px;}
+  .hero h1{font-size:clamp(28px,4vw,42px); line-height:1.08; margin:0 0 14px; font-weight:600; letter-spacing:-.01em;}
+  .hero p{color:var(--muted); max-width:640px; line-height:1.6; font-size:15px; margin:0;}
+
+  /* ===== Control card ===== */
+  .control{
+    background:var(--panel); border:1px solid var(--line); border-radius:4px; margin-bottom:22px; overflow:hidden;
+    scroll-margin-top:90px;
+  }
+  .control-head{
+    display:flex; align-items:center; gap:18px; padding:20px 24px; cursor:pointer; user-select:none;
+    border-bottom:1px solid transparent;
+  }
+  .control.open .control-head{border-bottom-color:var(--line);}
+  .badge{
+    width:56px; height:56px; flex-shrink:0; border:1px solid var(--line); background:var(--panel-2);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:2px;
+    position:relative;
+  }
+  .badge .num{font-family:'IBM Plex Mono'; font-weight:700; font-size:16px; color:var(--cyan); line-height:1;}
+  .badge .lbl{font-family:'IBM Plex Mono'; font-size:8px; color:var(--muted); letter-spacing:.1em; margin-top:2px;}
+  .control-title{flex:1; min-width:0;}
+  .control-title h2{margin:0 0 4px; font-size:18px; font-weight:600;}
+  .chips{display:flex; gap:6px; flex-wrap:wrap;}
+  .chip{
+    font-family:'IBM Plex Mono'; font-size:9.5px; letter-spacing:.05em; text-transform:uppercase;
+    padding:3px 7px; border:1px solid var(--line); border-radius:2px; color:var(--muted);
+  }
+  .chip.c-prev{color:var(--cyan); border-color:rgba(53,208,198,.35);}
+  .control-progress{display:flex; align-items:center; gap:10px; flex-shrink:0;}
+  .mini-ring{position:relative; width:34px; height:34px;}
+  .mini-ring svg{transform:rotate(-90deg);}
+  .mini-count{font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--muted); min-width:34px; text-align:right;}
+  .chevron{transition:transform .2s ease; opacity:.6; flex-shrink:0;}
+  .control.open .chevron{transform:rotate(90deg);}
+
+  .control-body{
+    padding:0 24px 26px;
+    display:grid; grid-template-columns:1.15fr .85fr; gap:28px;
+  }
+  .control.collapsed .control-body{display:none;}
+  @media (max-width:880px){ .control-body{grid-template-columns:1fr;} }
+
+  .section-label{
+    font-family:'IBM Plex Mono'; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--muted); margin:22px 0 10px;
+  }
+  .statement{
+    font-size:14.5px; line-height:1.65; color:var(--text); padding:14px 16px; background:var(--panel-2);
+    border-left:2px solid var(--cyan); border-radius:0 2px 2px 0; margin:0 0 4px;
+  }
+  .req-list{list-style:none; margin:0; padding:0;}
+  .req-list li{
+    display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:13.5px; line-height:1.55;
+    color:#C6D1E5;
+  }
+  .req-list li:last-child{border-bottom:none;}
+  .req-list li::before{content:"›"; color:var(--cyan); font-family:'IBM Plex Mono'; flex-shrink:0; font-weight:600;}
+
+  .evidence-list{list-style:none; margin:0; padding:0;}
+  .ev-item{
+    display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-bottom:1px solid var(--line);
+  }
+  .ev-item:last-child{border-bottom:none;}
+  .ev-item input[type=checkbox]{
+    appearance:none; width:16px; height:16px; border:1px solid var(--muted); border-radius:2px; flex-shrink:0;
+    margin-top:2px; cursor:pointer; position:relative; background:var(--panel-2);
+  }
+  .ev-item input[type=checkbox]:checked{background:var(--green); border-color:var(--green);}
+  .ev-item input[type=checkbox]:checked::after{
+    content:""; position:absolute; left:4px; top:1px; width:4px; height:8px;
+    border:solid var(--ink); border-width:0 2px 2px 0; transform:rotate(45deg);
+  }
+  .ev-item label{font-size:13px; line-height:1.5; color:#C6D1E5; cursor:pointer;}
+  .ev-item.checked label{color:var(--muted); text-decoration:line-through; text-decoration-color:var(--line);}
+
+  .refbox{
+    margin-top:22px; padding:14px 16px; background:var(--panel-2); border:1px dashed var(--line); border-radius:2px;
+    font-size:12px; color:var(--muted); line-height:1.6;
+  }
+  .refbox b{color:var(--text); font-weight:600;}
+
+  .hidden{display:none !important;}
+  .no-results{text-align:center; padding:60px 20px; color:var(--muted); font-family:'IBM Plex Mono'; font-size:13px;}
+
+  footer{
+    border-top:1px solid var(--line); padding:26px 24px; text-align:center; color:var(--muted);
+    font-family:'IBM Plex Mono'; font-size:11px; letter-spacing:.04em; position:relative; z-index:1;
+  }
+
+  ::selection{background:var(--cyan); color:var(--ink);}
+  mark{background:rgba(53,208,198,.28); color:inherit; border-radius:1px;}
+
+  @media (max-width:880px){
+    .rail{display:none;}
+    .shell{padding:0 16px;}
+    .control-head{padding:16px;}
+    .control-body{padding:0 16px 20px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topstrip">
+  <div class="topstrip-inner">
+    <div class="brand">
+      <div class="brand-mark">27K</div>
+      <div class="brand-text">
+        <div class="t1">ISO/IEC 27002:2022</div>
+        <div class="t2">Organizational Controls · 5.16–5.20</div>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="searchInput" type="text" placeholder="Search controls, requirements, evidence…">
+    </div>
+
+    <div class="filterbar">
+      <button class="filter-chip active" data-filter="all">All</button>
+      <button class="filter-chip" data-filter="unchecked">Open items</button>
+      <button class="filter-chip" data-filter="checked">Verified</button>
+    </div>
+
+    <div class="overall">
+      <div class="overall-label">Audit progress<b id="overallCount">0 / 0</b></div>
+      <div class="overall-ring">
+        <svg width="38" height="38"><circle cx="19" cy="19" r="16" stroke="#22304B" stroke-width="3" fill="none"/><circle id="overallCircle" cx="19" cy="19" r="16" stroke="#35D0C6" stroke-width="3" fill="none" stroke-dasharray="100" stroke-dashoffset="100" stroke-linecap="round"/></svg>
+        <div class="overall-num" id="overallPct">0%</div>
+      </div>
+    </div>
+
+    <button class="reset-btn" id="resetBtn">Reset</button>
+  </div>
+</div>
+
+<div class="shell">
+  <nav class="rail" id="rail">
+    <div class="rail-title">Jump to control</div>
+    <!-- rail items injected by JS -->
+  </nav>
+
+  <main>
+    <div class="hero">
+      <div class="hero-eyebrow">Learn by doing · practical guide, part 4</div>
+      <h1>Identity, access &amp; supplier<br>security controls</h1>
+      <p>A working checklist for the five ISO/IEC 27002:2022 organizational controls governing identity lifecycle, authentication information, access rights, and supplier relationship security. Check off evidence as you gather it — your place is saved in this browser.</p>
+    </div>
+
+    <div id="controlsContainer"></div>
+    <div class="no-results hidden" id="noResults">No matches. Try a different search term or filter.</div>
+  </main>
+</div>
+
+<footer>
+  Source: ISO/IEC 27002:2022 — Information security, cybersecurity and privacy protection · Controls 5.16–5.20 · Case study references: Tech Solutions ISMS documentation
+</footer>
+
+<script>
+const DATA = [
+  {
+    id: "5.16",
+    title: "Identity management",
+    attrs: ["Preventive","Confidentiality","Integrity","Availability","Protect","IAM","Protection"],
+    statement: "The full life cycle of identities should be managed.",
+    requirements: [
+      "Every person is given their own unique identity so actions can be traced back to them and accountability is preserved.",
+      "Shared identities (e.g. a generic admin account) are allowed only for a valid business reason, and require dedicated approval and documentation.",
+      "Identities issued to non-human entities (software, bots, devices) go through a separate approval process and are monitored on an ongoing basis.",
+      "Identities that are no longer needed — because someone leaves, changes role, or a device is decommissioned — are disabled or deleted promptly.",
+      "Within a given system or domain, one entity should map to exactly one identity; duplicates are avoided.",
+      "Significant identity events (account creation/deletion, permission changes) are logged to support audits and incident investigation."
+    ],
+    evidence: [
+      "Identity management process is defined, documented, and implemented",
+      "Identities assigned to people are confirmed unique",
+      "Shared identifiers are used only where necessary, with approval on file",
+      "Unused identities are deactivated or deleted in a timely manner",
+      "Identity- and authentication-related events are retained",
+      "An access management procedure exists and is implemented",
+      "Redundant user IDs are periodically identified and removed or disabled"
+    ],
+    ref: "Case study reference: Tech Solutions Access Control Policy — sections 4.1–4.6 (unique identities, shared identities, non-human identities, timely disabling, no duplicates, record-keeping)."
+  },
+  {
+    id: "5.17",
+    title: "Authentication information",
+    attrs: ["Preventive","Confidentiality","Integrity","Availability","Protect","IAM","Protection"],
+    statement: "Allocation and management of authentication information should be controlled by a management process, including advising personnel on the appropriate handling of authentication information.",
+    requirements: [
+      "Temporary passwords or PINs generated at account setup are random and unique per person, and must be changed at first login.",
+      "Identity is verified before any new, replacement, or temporary password is issued.",
+      "Passwords are transmitted through secure channels — never plain, unprotected email.",
+      "Users acknowledge receipt of new authentication information.",
+      "Vendor-default passwords are changed immediately after installation.",
+      "Issuance and change events are logged and stored securely, e.g. in a password vault.",
+      "Personal passwords are never shared; shared-account passwords go only to authorized people.",
+      "A suspected compromise triggers an immediate password change.",
+      "Strong passwords avoid personal information and dictionary words, use passphrases, and meet a minimum length (typically 12+ characters); reuse across services is avoided.",
+      "Systems enforce password strength, force a change at first login, block reuse of prior passwords, mask input as it's typed, and store/transmit credentials using approved cryptography."
+    ],
+    evidence: [
+      "A formal management process governs allocation of secret authentication information",
+      "Users sign an undertaking to keep authentication information confidential",
+      "Temporary authentication information is delivered to users securely",
+      "Users acknowledge receipt of secret authentication information",
+      "Vendor default authentication information is changed after installation"
+    ],
+    ref: "Case study reference: Tech Solutions Password and Access Management Procedure — general rules, allocation process, user responsibilities, password management system, and user vs. privileged-account password characteristics."
+  },
+  {
+    id: "5.18",
+    title: "Access rights",
+    attrs: ["Preventive","Confidentiality","Integrity","Availability","Protect","IAM","Protection"],
+    statement: "Access rights to information and other associated assets should be provisioned, reviewed, modified and removed in accordance with the organization's topic-specific policy on and rules for access control.",
+    requirements: [
+      "Access to an asset is granted only with approval from the person responsible for that asset, and only to the extent the role requires (least privilege).",
+      "The person who approves access is different from the person who configures it (segregation of duties).",
+      "Access is removed when it's no longer needed — role change, project end, or departure — and temporary workers get time-bound access only.",
+      "A central record shows who has access to what, and every grant, change, or removal is logged.",
+      "User access rights are reviewed at regular intervals and whenever roles change, with privileged access reviewed more frequently.",
+      "On termination, access is revoked immediately; keys, badges, passwords, and subscriptions are deactivated."
+    ],
+    evidence: [
+      "A process exists for provisioning and revoking physical and logical access rights",
+      "Asset owner authorization is obtained before granting access",
+      "Access levels comply with the access control policy and with separation of duties",
+      "A record of granted access rights is maintained",
+      "Access rights are updated on role change and removed/blocked immediately on departure",
+      "User access rights are reviewed at regular intervals and after changes",
+      "Privileged access rights are reviewed at more frequent intervals"
+    ],
+    ref: "Case study reference: Tech Solutions Access Control Procedure and Access Rights Matrix — request/approval workflow, segregation of duties, record keeping, quarterly reviews, and role-based access levels (None / Read / Write / Admin / Physical)."
+  },
+  {
+    id: "5.19",
+    title: "Information security in supplier relationships",
+    attrs: ["Preventive","Confidentiality","Integrity","Availability","Identity","Supplier security","Governance & Ecosystem","Protection"],
+    statement: "Processes and procedures should be defined and implemented to manage the information security risks associated with the use of supplier's products or services.",
+    requirements: [
+      "A dedicated supplier-security policy is written and shared with everyone who needs it, covering how information stays secure when using supplier products or services.",
+      "Supplier types are identified and documented (IT services, logistics, utilities, financial, etc.), noting which could affect confidentiality, integrity, or availability.",
+      "Suppliers are evaluated: their own security controls are reviewed for accuracy and completeness before onboarding.",
+      "Access granted to suppliers — to information, systems, or premises — is explicitly defined and scoped.",
+      "Risky supplier-provided components are identified (software, hardware, cloud storage) and risks such as malicious insiders are mitigated.",
+      "Supplier compliance is monitored on an ongoing basis, with a defined path for handling non-compliance.",
+      "An incident-handling plan covers supplier-related issues, with clear responsibility split between organization and supplier.",
+      "On contract end, supplier access is fully removed, and alternate suppliers are pre-identified to avoid disruption."
+    ],
+    evidence: [
+      "A policy defines and imposes specific security measures on supplier access to assets",
+      "Processes exist to address security risks from using supplier products/services",
+      "Supplier types the organization grants access to are identified and documented",
+      "Supplier evaluation and selection criteria are defined and documented",
+      "Security clauses are contractually imposed on suppliers with access to sensitive information",
+      "A risk analysis covers supplier personnel access to the information system or premises",
+      "Access types granted to different supplier categories are defined, monitored, and controlled",
+      "Supplier-access incidents and responsibility split are identified and addressed"
+    ],
+    ref: "Case study reference: Tech Solutions Supplier Security Policy and List of Suppliers — supplier identification, evaluation and selection, access control, risk assessment, oversight committee, and compliance monitoring."
+  },
+  {
+    id: "5.20",
+    title: "Addressing information security within supplier agreements",
+    attrs: ["Preventive","Confidentiality","Integrity","Availability","Identity","Supplier security","Governance & Ecosystem","Protection"],
+    statement: "Relevant information security requirements should be established and agreed with each supplier based on the type of supplier relationship.",
+    requirements: [
+      "The agreement describes what information the supplier will access and how (e.g. secure API, encrypted channel), and lists applicable laws, regulations, and contractual obligations.",
+      "The supplier must follow the organization's security policies, with acceptable-use terms spelled out and minimum IT security standards set for their systems.",
+      "Terms cover compensation or remediation if the supplier fails to meet requirements, and define how security incidents are reported and handled together.",
+      "Supplier staff are trained on the organization's security procedures, and a named contact is designated for security matters.",
+      "Where legally possible, supplier personnel handling sensitive data undergo background checks.",
+      "The supplier provides evidence of compliance (certifications, audit reports) and accepts a right-to-audit clause plus periodic control-effectiveness reports.",
+      "Backup, disaster-recovery, and change-notification terms are agreed, along with secure information transfer methods.",
+      "Termination clauses require asset return, secure data disposal, ongoing confidentiality, and handover support to a new provider."
+    ],
+    evidence: [
+      "A signed agreement covering system or premises access exists and is documented",
+      "Agreements specify information classification, access methods, and acceptable-use rules",
+      "Agreements list legal, statutory, regulatory, and contractual requirements (data protection, PD processing, IP rights)",
+      "Agreements define incident management requirements including notification and collaboration",
+      "Agreements specify security measures for information transfer",
+      "Third-party access to systems or premises is authorized only after the formal agreement is signed"
+    ],
+    ref: "Case study reference: Tech Solutions Supplier Agreement (CloudSecure example) — information description and access methods, classification mapping, legal requirements, security controls, incident management, audit rights, backups, disaster recovery, and termination/handover terms."
+  }
+];
+
+const STORAGE_KEY = "iso27002_5_16_20_progress_v1";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch(e){ state = {}; }
+
+function evKey(ctrlId, idx){ return ctrlId + "::" + idx; }
+
+function circleDash(pct, r){
+  const c = 2 * Math.PI * r;
+  const offset = c - (pct/100) * c;
+  return { c, offset };
+}
+
+function render(){
+  const container = document.getElementById("controlsContainer");
+  const rail = document.getElementById("rail");
+  container.innerHTML = "";
+  rail.innerHTML = '<div class="rail-title">Jump to control</div>';
+
+  let totalItems = 0, totalChecked = 0;
+
+  DATA.forEach((ctrl, ci) => {
+    const total = ctrl.evidence.length;
+    const checked = ctrl.evidence.filter((_,i)=>state[evKey(ctrl.id,i)]).length;
+    totalItems += total; totalChecked += checked;
+    const pct = Math.round((checked/total)*100);
+
+    // rail item
+    const railA = document.createElement("a");
+    railA.href = "#ctrl-" + ctrl.id.replace(".","-");
+    railA.className = "rail-item";
+    railA.innerHTML = `
+      <span class="rail-num">${ctrl.id}</span>
+      <span class="rail-name">${ctrl.title}<small>${checked}/${total} verified</small></span>
+      <span class="rail-dot ${pct===100?'done':pct>0?'partial':''}"></span>
+    `;
+    rail.appendChild(railA);
+
+    // control card
+    const card = document.createElement("div");
+    card.className = "control open";
+    card.id = "ctrl-" + ctrl.id.replace(".","-");
+    card.dataset.ctrl = ctrl.id;
+
+    const { c, offset } = circleDash(pct, 14);
+
+    card.innerHTML = `
+      <div class="control-head" data-toggle>
+        <div class="badge"><div class="num">${ctrl.id}</div><div class="lbl">CTRL</div></div>
+        <div class="control-title">
+          <h2>${ctrl.title}</h2>
+          <div class="chips">${ctrl.attrs.map((a,i)=>`<span class="chip ${i===0?'c-prev':''}">${a}</span>`).join("")}</div>
+        </div>
+        <div class="control-progress">
+          <div class="mini-count">${checked}/${total}</div>
+          <div class="mini-ring">
+            <svg width="34" height="34">
+              <circle cx="17" cy="17" r="14" stroke="#22304B" stroke-width="3" fill="none"/>
+              <circle cx="17" cy="17" r="14" stroke="${pct===100?'#48D68A':'#35D0C6'}" stroke-width="3" fill="none"
+                stroke-dasharray="${c}" stroke-dashoffset="${offset}" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
+      </div>
+      <div class="control-body">
+        <div>
+          <div class="section-label">Control statement</div>
+          <p class="statement">${ctrl.statement}</p>
+          <div class="section-label">What it requires</div>
+          <ul class="req-list">${ctrl.requirements.map(r=>`<li>${r}</li>`).join("")}</ul>
+        </div>
+        <div>
+          <div class="section-label">Evidence checklist</div>
+          <ul class="evidence-list">
+            ${ctrl.evidence.map((e,i)=>{
+              const k = evKey(ctrl.id,i);
+              const isChecked = !!state[k];
+              return `<li class="ev-item ${isChecked?'checked':''}" data-ev-item>
+                <input type="checkbox" id="ev-${ctrl.id}-${i}" data-key="${k}" ${isChecked?'checked':''}>
+                <label for="ev-${ctrl.id}-${i}">${e}</label>
+              </li>`;
+            }).join("")}
+          </ul>
+          <div class="refbox">${ctrl.ref}</div>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  // overall ring
+  const overallPct = totalItems ? Math.round((totalChecked/totalItems)*100) : 0;
+  const { c: oc, offset: ooff } = circleDash(overallPct, 16);
+  const overallCircle = document.getElementById("overallCircle");
+  overallCircle.setAttribute("stroke-dasharray", oc);
+  overallCircle.setAttribute("stroke-dashoffset", ooff);
+  document.getElementById("overallPct").textContent = overallPct + "%";
+  document.getElementById("overallCount").textContent = totalChecked + " / " + totalItems;
+
+  attachHandlers();
+  applyFilters();
+}
+
+function attachHandlers(){
+  document.querySelectorAll("[data-toggle]").forEach(head=>{
+    head.onclick = () => {
+      const card = head.closest(".control");
+      card.classList.toggle("open");
+      card.classList.toggle("collapsed");
+    };
+  });
+  document.querySelectorAll('input[type=checkbox][data-key]').forEach(cb=>{
+    cb.addEventListener("change", (e)=>{
+      const key = e.target.dataset.key;
+      state[key] = e.target.checked;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+      const searchVal = document.getElementById("searchInput").value;
+      document.getElementById("searchInput").value = searchVal;
+    });
+  });
+}
+
+let currentFilter = "all";
+let currentSearch = "";
+
+function applyFilters(){
+  const cards = document.querySelectorAll(".control");
+  let anyVisible = false;
+
+  cards.forEach(card=>{
+    const ctrlId = card.dataset.ctrl;
+    const ctrl = DATA.find(d=>d.id===ctrlId);
+    const text = (ctrl.title + " " + ctrl.statement + " " + ctrl.requirements.join(" ") + " " + ctrl.evidence.join(" ") + " " + ctrl.id).toLowerCase();
+    const matchesSearch = currentSearch === "" || text.includes(currentSearch);
+
+    // evidence-level filter
+    const items = card.querySelectorAll("[data-ev-item]");
+    let anyItemVisible = false;
+    items.forEach(item=>{
+      const isChecked = item.classList.contains("checked");
+      let show = true;
+      if(currentFilter === "checked" && !isChecked) show = false;
+      if(currentFilter === "unchecked" && isChecked) show = false;
+      item.style.display = show ? "" : "none";
+      if(show) anyItemVisible = true;
+    });
+
+    const show = matchesSearch && (currentFilter === "all" || anyItemVisible);
+    card.classList.toggle("hidden", !show);
+    if(show) anyVisible = true;
+  });
+
+  document.getElementById("noResults").classList.toggle("hidden", anyVisible);
+}
+
+document.getElementById("searchInput").addEventListener("input", (e)=>{
+  currentSearch = e.target.value.trim().toLowerCase();
+  applyFilters();
+});
+
+document.querySelectorAll(".filter-chip").forEach(chip=>{
+  chip.addEventListener("click", ()=>{
+    document.querySelectorAll(".filter-chip").forEach(c=>c.classList.remove("active"));
+    chip.classList.add("active");
+    currentFilter = chip.dataset.filter;
+    applyFilters();
+  });
+});
+
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  if(confirm("Clear all checked evidence items? This cannot be undone.")){
+    state = {};
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
